@@ -91,3 +91,5 @@ After cleaning and EDA, we saved three tables on Databricks for the next stages 
 - `acs_clean`: the full cleaned dataset (51 rows, Puerto Rico and map columns removed, columns renamed).
 - `acs_selected`: only the 10 selected features plus `statefips`, `state_abbr`, and `state_name`.
 - `acs_scaled`: the 10 selected features standardized into z-scores, ready for SVD, K-means, and regression.
+
+For merging with the other datasets, the selected features are also saved in the repo as `eda_acs/acs_cleaned.csv` (created by `scripts/clean_acs.py`). It has one row per state (50 states + DC), and `state_name` is the join key. It matches `LocationDesc` in the base dataset and `state_name` in `eda_sahie/sahie_cleaned.csv` exactly. `statefips` (2-digit, zero-padded) and `state_abbr` are kept as extra keys.
