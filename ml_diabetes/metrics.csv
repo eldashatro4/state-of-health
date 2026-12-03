@@ -1,0 +1,4 @@
+feature_set,n_features,regParam,elasticNetParam,cv_rmse,cv_mae,cv_r2,baseline_rmse,train_r2
+reduced_5,5,0.0,0.0,1.146,0.909,0.649,1.991,0.734
+acs_10,10,0.05,1.0,0.989,0.807,0.739,1.991,0.83
+acs_10_uninsured_smoking,12,0.05,1.0,1.028,0.809,0.718,1.991,0.829
