@@ -392,16 +392,16 @@ State-level feature profiles are built by averaging across years per `LocationDe
 | Visual & geographic output | 2D cluster plot + U.S. state map | 2D cluster plot + U.S. state map |
 
 ## 3. Visualizations
-![pca](./ml_saifullah/PCA.png)
-![Clustering On PCA](./ml_saifullah/clustering_pca.png)
-![Clustering On Original](./ml_saifullah/clustering_orig.png)
-![Clustering On Map](./ml_saifullah/us_states_clusters_map.png)
+![pca](./ml_Saifullah/PCA.png)
+![Clustering On PCA](./ml_Saifullah/clustering_pca.png)
+![Clustering On Original](./ml_Saifullah/clustering_orig.png)
+![Clustering On Map](./ml_Saifullah/us_states_clusters_map.png)
 
 ## 4. Spark Execution DAGs
 
 The PySpark state aggregation and K-Means clustering pipeline ran on Databricks serverless compute.
-![DAG for PCA](./ml_saifullah/dag_pca.png)
-![DAG for similarities](./ml_saifullah/dag_clus.png)
+![DAG for PCA](./ml_Saifullah/dag_pca.png)
+![DAG for similarities](./ml_Saifullah/dag_clus.png)
 
 ## 5. Conclusions
 
