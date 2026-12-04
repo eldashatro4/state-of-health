@@ -1,9 +1,15 @@
-# Machine Learning: Socioeconomic Factors Associated with Adult Diabetes Rates
+# Machine Learning: Socioeconomic Factors Associated With Various Chronic Health Conditions
 
 ## 1. Research Question & Methodology
 
 ### Research Question
 > **Which state-level demographic, socioeconomic, and healthcare factors are associated with higher chronic disease rates?**
+
+The overall analysis completed focuses on **chronic disease prevelance** across the 50 U.S. states.
+
+#### test
+
+
 
 This analysis focuses on **adult diabetes prevalence** across the 50 U.S. states.
 
