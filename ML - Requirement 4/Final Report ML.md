@@ -12,12 +12,11 @@ This analysis focuses on **adult diabetes prevalence** across the 50 U.S. states
 ### Method Selection
 Linear regression (`pyspark.ml.regression.LinearRegression`). Cross-validation chooses between OLS, ridge, lasso and elastic net regularization.
 
-### Target Variable
 **Adult diabetes prevalence (%)**: CDI question *"Diabetes among adults"*, Crude Prevalence, Overall stratification, averaged per state (the CDI reports it for 2019–2020). The target is built the same way as in the team template (`ml/lin_reg_template.ipynb`).
 
 The `diabetes_pct` column in `merged_state_health.csv` was not used. It averages every Diabetes question, including gestational diabetes, and has only a 0.78 correlation with adult diabetes prevalence.
 
-### Feature Selection
+### Feature Selection and Justification
 Features come from the cleaned ACS and SAHIE data in `merged_dataset/merged_state_health.csv`. All features are standardized, so the coefficients can be compared with each other.
 
 | Feature set | Features | Reason |
@@ -26,7 +25,6 @@ Features come from the cleaned ACS and SAHIE data in `merged_dataset/merged_stat
 | `acs_10` | all 10 ACS features: median household income, poverty %, unemployment %, income $150k+ %, avg commute, commute 60+ min %, crowded housing %, housing cost burden %, service jobs %, management/professional jobs % | Full socioeconomic set from the ACS EDA, the same as the team template |
 | `acs_10_uninsured_smoking` | `acs_10` + uninsured % + smoking % | Tests whether insurance coverage and smoking add information |
 
-### Justification
 - The target is continuous, so regression fits.
 - The coefficients show which factors matter and in which direction, which is what the research question asks.
 - With only 50 observations, simple linear models are less likely to overfit.
@@ -34,13 +32,13 @@ Features come from the cleaned ACS and SAHIE data in `merged_dataset/merged_stat
 
 ## 2. Implementation & Evaluation
 
-**Script:** [`scripts/ml_diabetes_regression.py`](../scripts/ml_diabetes_regression.py)
+**Script:** [`scripts/ML/ml_diabetes_regression.py`](../scripts/ML/ml_diabetes_regression.py)
 
 ### How to Run
 
 **Input files**
 - `chronic_2016_2020.csv`: the CDI data (unzip `data/chronic_2016_2020.zip`)
-- `merged_state_health.csv`: from `merged_dataset/`
+- `merged_state_health.csv`: from `data/merged_dataset/`
 
 **On Databricks (serverless)**
 1. Upload both CSV files to a Unity Catalog Volume, e.g. `/Volumes/workspace/default/health_data_cs483/`.
@@ -61,9 +59,9 @@ Features come from the cleaned ACS and SAHIE data in `merged_dataset/merged_stat
 
 **Locally**
 - Requires Python 3, Java 17, and `pip install pyspark pandas matplotlib`.
-- From the repo root, run `python scripts/ml_diabetes_regression.py`. The CDI zip is extracted automatically, and the output is saved to `ml_diabetes/`.
+- From the repo root, run `python scripts/ML/ml_diabetes_regression.py`. The CDI zip is extracted automatically, and the output is saved to `ml_diabetes/`.
 
-### Experimental Setup
+### Experimental Setup and Results
 | Step | Details |
 |---|---|
 | Pipeline | `VectorAssembler → StandardScaler → LinearRegression` |
@@ -73,9 +71,6 @@ Features come from the cleaned ACS and SAHIE data in `merged_dataset/merged_stat
 | Metrics | RMSE, MAE, R² (`RegressionEvaluator`) |
 | Interpretation | Coefficients from the tuned model refit on all states; p-values from an OLS fit |
 
-Cross-validation is used instead of a single train/test split because a 20% test set would contain only about 10 states.
-
-### Results
 
 | Feature set | Best regularization | CV RMSE | CV MAE | CV R² | Train R² |
 |---|---|---|---|---|---|
@@ -86,7 +81,7 @@ Cross-validation is used instead of a single train/test split because a 20% test
 
 The best model explains about 74% of the variation in adult diabetes rates between states it was not trained on, and its error is half the baseline's.
 
-### Coefficients of the Best Model (`acs_10`)
+#### Coefficients of the Best Model (`acs_10`)
 
 | Feature | Standardized coefficient | OLS p-value |
 |---|---|---|
@@ -135,10 +130,19 @@ The pipeline ran on Databricks serverless compute.
 5. **Housing cost burden** has a negative coefficient. This most likely reflects wealthier, high-cost states rather than a direct effect.
 6. **Insurance coverage and smoking add no predictive value** once socioeconomic factors are included.
 
-### Limitations
+<!-- #### Limitations
 - Only 50 observations, so the metrics vary slightly with how the folds are split.
 - The results are state-level associations, not causal effects.
-- The target covers 2019–2020, while the ACS features are 2016–2020 estimates.
+- The target covers 2019–2020, while the ACS features are 2016–2020 estimates. -->
+
+
+
+
+
+
+
+
+
 
 
 # Short Sleep Durations
@@ -146,88 +150,105 @@ The pipeline ran on Databricks serverless compute.
 ## 1. Research Question & Methodology
 
 ### Research Question
->
+> **Question**
+
+This analysis focuses on **focus** across the 50 U.S. states.
 
 ### Method Selection
 
 
-### Target Variable
-
-
-
-### Feature Selection
-
-
-### Justification
-
+### Feature Selection and Justification
 
 ## 2. Implementation & Evaluation
+
+**Script:** [`script`](script)
 
 ### How to Run
 
 **Input files**
+- 
 
 **On Databricks (serverless)**
+1. Upload both CSV files to a Unity Catalog Volume, e.g. `/Volumes/workspace/default/health_data_cs483/`.
+2. 
 
 **Locally**
+- 
 
-
-### Experimental Setup
+### Experimental Setup and Results
 | Step | Details |
 |---|---|
 
-
-### Results
-
-| Feature set | Best regularization | CV RMSE | CV MAE | CV R² | Train R² |
-|---|---|---|---|---|---|
-
-
-### Coefficients of the Best Model (`acs_10`)
-
-| Feature | Standardized coefficient | OLS p-value |
+| Feature | Metric 1 | Metric 2 |
 |---|---|---|
 
 
 ## 3. Visualizations
 
+![visualization](visualization)
 
 ## 4. Spark Execution DAGs
 
+The pipeline ran on Databricks serverless compute.
+
+![DAG](dag)
 
 ## 5. Conclusions
 
+1. **Conclusion** Explanation
 
-### Limitations
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 # Mentally Unhealthy Days
 
 ## 1. Research Question & Methodology
-In this experiment, we were interested in understanding the contributing factors to the average mentally unhealthy days in adults across every state. To this end, we decided to use linear regression and random forests, because they are both interpretable models that will allow us to understand which features explain the average mentally unhealthy days best. These models are also both implemented in Pyspark allowing for faster computation speeds on Databricks as opposed to models implemented in other libraries.
+
+### Research Question
+> **What are the contributing factors to the average mentally unhealthy days in adults across every state?**
+
+### Method Selection
+We decided to use linear regression and random forests, because they are both interpretable models that will allow us to understand which features explain the average mentally unhealthy days best. These models are also both implemented in Pyspark allowing for faster computation speeds on Databricks as opposed to models implemented in other libraries.
 
 This approach is well suited to the research question, because both models are standard ways to perform statistical analysis on a dataset. Regression analysis, in particular, is an important method for deriving statistically accurate conclusions and for understanding the relationships between features and target variables.
 
-
-### Feature Selection
-
-
-### Justification
-
+### Feature Selection and Justification
+After a few iterations with different combinations of features, I settled on using housing cost burden rate, overcrowded housing unit rate, unemployment rate, and management and professional jobs rate for linear regression. The random forest used management and professional jobs rate, poverty rate, unemployment rate, median household income, commute over an hour rate, and housing cost burden rate. Both of these feature sets were subsets of the merged feature dataset, and the specific features were chosen  based on what maximized the R^2 of a given model while still being statistically significant.
 
 ## 2. Implementation & Evaluation
+
+**Script:** [`scripts/ML/lin_reg_advait.py`](../scripts/ML/lin_reg_advait.py)
+**Script:** [`scripts/ML/rand_forest_advait.py`](../scripts/ML/rand_forest_advait.py)
 
 ### How to Run
 
 **Input files**
+- `cleaned_base_cdi.csv`: the CDI data (unzip `cleaned_base_cdi.zip`)
+- `merged_state_health.csv`: from `data/merged_dataset/`
 
 **On Databricks (serverless)**
+1. Upload both files to a Unity Catalog Volume, e.g. `/Volumes/workspace/default/health_data_volume/`.
+2. Create a notebook and paste in the script.
+3. Set the paths at the top of the script:
+   ```python
+   base_path = "/Volumes/workspace/default/health_data_volume/cleaned_base_cdi"
+   merge_path = "/Volumes/workspace/default/health_data_volume/merged_state_health.csv"
+   ```
+4. Run the notebook.
 
-**Locally**
-
+### Experimental Setup and Results
 Both the linear regression model and the random forest were implemented using PySpark's native regression library. Because we were training models in order to do a statistical analysis of the dataset's most important features, we did not split the dataset. The metrics used to determine whether a feature was statistically significant in linear regression were the p-values generated from the model summary. If a p-value is <0.05, the feature is significant, whereas for the random forest, significance was determined with feature importance and feature importance rank.
-
-After a few iterations with different combinations of features, I settled on using housing cost burden rate, overcrowded housing unit rate, unemployment rate, and management and professional jobs rate for linear regression. The random forest used management and professional jobs rate, poverty rate, unemployment rate, median household income, commute over an hour rate, and housing cost burden rate. Both of these feature sets were subsets of the merged feature dataset, and the specific features were chosen  based on what maximized the R^2 of a given model while still being statistically significant.
 
 The linear regression model had an R^2 of 0.6739, and the random forest had an R^2 of 0.7780. The results for each model based on the specified metric is showed in the below tables, with linear regression being the first table and random forest being the second:
 
@@ -247,13 +268,18 @@ The linear regression model had an R^2 of 0.6739, and the random forest had an R
 | 1+ Hour Commute % | 0.0969 |
 | Housing Cost Burden % | 0.0539 |
 
+Visualizations for both models are in the section below.
 
 ## 3. Visualizations
+
 ![Lin Reg 1](./lin_reg_p_val.png)
 ![Lin Reg 2](./lin_reg_pred_v_actual.png)
 ![Rand Forest](./rand_forest_importance.png)
 
 ## 4. Spark Execution DAGs
+
+The pipeline ran on Databricks serverless compute.
+
 Linear Regression DAG:
 ![Lin Reg DAG](./lin_reg_dag_advait.png)
 
@@ -264,7 +290,89 @@ Random Forest DAG:
 In both models, management and professional jobs rate was the most significant feature, and this makes sense as having a job in such fields typically means a higher chance of having health insurance that covers mental health care. Having mental health care makes one more aware of and more willing to take measures for mentally unhealthy days. Economic features generally seemed to be more significant than housing features as unemployment rate was quite significant in linear regression and poverty rate was quite significant in the random tree. Further work to explain average mentally unhealthy days could be done by adding more features or using different models.
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 # Smoking
+## 1. Research Question & Methodology
+
+### Research Question
+> **Question**
+
+This analysis focuses on **focus** across the 50 U.S. states.
+
+### Method Selection
+
+
+### Feature Selection and Justification
+
+## 2. Implementation & Evaluation
+
+**Script:** [`script`](script)
+
+### How to Run
+
+**Input files**
+- 
+
+**On Databricks (serverless)**
+1. Upload both CSV files to a Unity Catalog Volume, e.g. `/Volumes/workspace/default/health_data_cs483/`.
+2. 
+
+**Locally**
+- 
+
+### Experimental Setup and Results
+| Step | Details |
+|---|---|
+
+
+| Feature | Metric 1 | Metric 2 |
+|---|---|---|
+
+
+## 3. Visualizations
+
+![visualization](visualization)
+
+## 4. Spark Execution DAGs
+
+The pipeline ran on Databricks serverless compute.
+
+![DAG](dag)
+
+## 5. Conclusions
+
+1. **Conclusion** Explanation
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 # Team Contribution
