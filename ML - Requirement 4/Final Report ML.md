@@ -323,81 +323,92 @@ In both models, management and professional jobs rate was the most significant f
 
 
 
+# State-Level Clustering & Geographic Mapping
 
-
-
-
-
-
-
-
-
-
-
-# Smoking
 ## 1. Research Question & Methodology
 
 ### Research Question
-> **Question**
 
-This analysis focuses on **focus** across the 50 U.S. states.
+> **How do U.S. states group into distinct health and socioeconomic profiles, and how do clusters formed in a 2D PCA space compare against clustering on the original preprocessed features and geographic U.S. map patterns?**
+
+This analysis examines **state-level clustering** across U.S. states (`LocationDesc`) using aggregated chronic disease indicator and socioeconomic features, comparing 2D PCA clustering against original-feature clustering, visualizing both in 2D and on a U.S. map, and profiling within-cluster tightness and cross-cluster differences.
 
 ### Method Selection
 
+K-Means clustering (`pyspark.ml.clustering.KMeans`) evaluated across candidate cluster counts ($k$) using silhouette scores and within-set sum of squared errors (WSSSE), paired with Principal Component Analysis (PCA) reduced to 2 dimensions and GeoPandas spatial mapping.
+
+* **2D PCA clustering (~40% variance):** Starts from the original preprocesse data, projects onto 2 principal components capturing roughly 40% of the variance/information, and clusters states in that 2D space.
+* **Original preprocessed feature clustering:** Runs clustering directly on the preprocessed original feature space to check whether clustering on the full feature representation differs from clustering on the 2D PCA projection.
+* **2D and geographic U.S. map visualizations:** Plots clusters in 2D space for both the PCA and original data, then maps the resulting state cluster assignments across the United States using state postal initials (`ABBR`).
+* **Cluster feature profiling:** Identifies features with the tightest distribution within each cluster (similarity among states in the same cluster) alongside features with the largest difference compared to other clusters, mapped to top CDC survey questions, units, and value types (`*Overall*` indicators).
 
 ### Feature Selection and Justification
 
+State-level feature profiles are built by averaging across years per `LocationDesc` from the state health/CDI/socioeconomic dataset (`cleaned_base_cdi` and merged state features), restricting profiling to `*Overall*` indicators mapped to their top CDC survey question, unit (`DataValueUnit`), and value type (`DataValueType`).
+
+* Preprocessing and scaling prevent large-scale or high-magnitude variables from dominating distance calculations in K-Means.
+* Comparing 2D PCA (~40% variance) against original preprocessed features tests how much cluster structure is preserved or altered when compressed to two components.
+* Mapping state clusters geographically shows spatial groupings across U.S. states while avoiding outer territories/misplaced bounding boxes.
+* Inspecting tightest within-cluster features and biggest cross-cluster differences makes each cluster interpretable through concrete CDC survey questions and units.
+
 ## 2. Implementation & Evaluation
 
-**Script:** [`script`](script)
+**Scripts / Notebooks:** PCA and clustering script (`PCA.py`), State clustering PySpark script (`state_clusters.csv` / Parquet output), GeoPandas U.S. map plotting script, and cluster feature profiling helpers (`ClusteringSimilarities.ipynb`).
 
 ### How to Run
 
 **Input files**
-- 
+
+* `cleaned_base_cdi` (Parquet) and state-level merged features in Unity Catalog volume `/Volumes/workspace/default/health_data_volume/`
+* `PCA.py` for project the features in 2D and clustering
+* `state_clusters.csv` (exported clustering assignments for `cluster_orig` and `cluster_pca_2d`)
+* `GeographicMap.ipynb` U.S. states shapefile for GeoPandas map rendering
 
 **On Databricks (serverless)**
-1. Upload both CSV files to a Unity Catalog Volume, e.g. `/Volumes/workspace/default/health_data_cs483/`.
-2. 
+
+1. Ensure input datasets and `state_clusters.csv` are available in `/Volumes/workspace/default/health_data_volume/` (and `/Volumes/workspace/default/health_data_volume/state_clustering_outputs/`).
+2. Run the PySpark state aggregation, preprocessing, 2D PCA (~40% variance), and K-Means clustering step to generate `state_clusters.csv` / Parquet.
+3. Run the 2D cluster visualization after generating the clustering script.
+4. For GeoPandas U.S. map plotting script, and cluster tightness / cross-cluster difference profiling functions run `ClusteringSimilarities.ipynb` and `GeographicMap.ipynb`.
 
 **Locally**
-- 
+
+* Requires Python 3, Java 17 (for PySpark), and `pyspark`, `pandas`, `numpy`, `matplotlib`, `pyogrio`, and `geopandas` (`shapely`).
+* Update volume/file paths to local paths and run the clustering, plotting, and profiling cells/scripts.
 
 ### Experimental Setup and Results
+
 | Step | Details |
-|---|---|
+| --- | --- |
+| State aggregation | Averaged across years per `LocationDesc` to form state-level profiles |
+| Dimensionality reduction | Preprocessed/scaled original features projected to 2D PCA (~40% variance explained) |
+| Clustering & selection | K-Means evaluated across $k$ via silhouette score and WSSSE on both 2D PCA and original preprocessed features |
+| Spatial & profile analysis | 2D scatter visualizations, two-row/side-by-side GeoPandas U.S. maps with state abbreviations (`ABBR`), and within-cluster tightness vs. cross-cluster difference rankings |
 
-
-| Feature | Metric 1 | Metric 2 |
-|---|---|---|
-
+| Comparison Dimension | 2D PCA Features (~40% Variance) | Original Preprocessed Features |
+| --- | --- | --- |
+| Feature space | 2 principal components | Full preprocessed feature set |
+| Primary purpose | Low-dimensional clustering & direct 2D cluster visualization | Full-feature clustering to check agreement/differences vs. 2D PCA |
+| Visual & geographic output | 2D cluster plot + U.S. state map | 2D cluster plot + U.S. state map |
 
 ## 3. Visualizations
-
-![visualization](visualization)
+![pca](./ml_saifullah/PCA.png)
+![Clustering On PCA](./ml_saifullah/clustering_pca.png)
+![Clustering On Original](./ml_saifullah/clustering_orig.png)
+![Clustering On Map](./ml_saifullah/us_states_clusters_map.png)
 
 ## 4. Spark Execution DAGs
 
-The pipeline ran on Databricks serverless compute.
-
-![DAG](dag)
+The PySpark state aggregation and K-Means clustering pipeline ran on Databricks serverless compute.
+![DAG for PCA](./ml_saifullah/dag_pca.png)
+![DAG for similarities](./ml_saifullah/dag_clus.png)
 
 ## 5. Conclusions
 
-1. **Conclusion** Explanation
-
-
-
-
-
-
-
-
-
-
-
-
-
+1. **Two PCA dimensions capture roughly 40% of the variance**, providing a compact 2D space to group states and inspect cluster separation visually.
+2. **Clustering on 2D PCA vs. original preprocessed features** allows direct comparison of whether subtle multi-dimensional differences shift state assignments relative to the top two components.
+3. **2D cluster plots and U.S. state maps** make both feature-space separation and geographic patterns across states easy to inspect.
+4. **Tightest within-cluster features vs. biggest cross-cluster differences** highlight which CDC survey indicators unite states within a cluster and which indicators set one cluster apart from the rest.
 
 
 
