@@ -53,5 +53,5 @@ For the SAHIE dataset, Aashika worked on the data cleaning, exploration and visu
 
 ## Spark Execution DAGs
 Below are screenshots of Spark execution DAGs from the notebooks in which the exploratory data analysis code was executed for the SAHIE dataset on Databricks.
--- DAG 1
--- DAG 2
+![Data Cleaning DAG](./dag_eda.png)
+![Outlier Detection DAG](./dag_outlier.png)
