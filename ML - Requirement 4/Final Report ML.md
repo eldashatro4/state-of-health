@@ -135,77 +135,110 @@ The pipeline ran on Databricks serverless compute.
 - The results are state-level associations, not causal effects.
 - The target covers 2019–2020, while the ACS features are 2016–2020 estimates. -->
 
-
-
-
-
-
-
 # Short Sleep Durations
 
 ## 1. Research Question & Methodology
 
 ### Research Question
-> **Question**
+> **Which state-level socioeconomic, employment and commuting factors are associated with shorter sleep duration among adults?**
 
-This analysis focuses on **focus** across the 50 U.S. states.
+This analysis focuses on **adult short sleep duration prevelance** across the 50 U.S. states.
 
 ### Method Selection
+Linear regression (pyspark.ml.regression.LinearRegression) using ordinary least squares (OLS) without regularization.
 
+Adult short sleep duration prevalence (%): CDI question "Short sleep duration among adults", Crude Prevalence, Overall stratification, extracted from the Sleep_Overall_Overall column and averaged across available years for each state.
+
+The target variable, sleep_rate, is calculated from the cleaned CDI dataset and joined with the socioeconomic features from merged_state_health.csv using state names.
 
 ### Feature Selection and Justification
+Features come from the cleaned socioeconomic data in merged_state_health.csv. Four features were selected to examine how income, commuting, and occupation are associated with short sleep duration.
+
+| Feature | Justification |
+|---|---|
+| median_household_income | Examines whether household income is associated with short sleep duration |
+| avg_commute_min | Tests whether longer commutes are associated with reduced time available for sleep |
+| service_jobs_pct | Examines whether service occupations, which may involve irregular work schedules, are associated with short sleep duration |
+| mgmt_prof_jobs_pct | Examines whether management and professional occupations are associated with differences in sleep duration |
+
+- The target is continuous, so regression fits.
+- The coefficients show the direction of the relationship between each feature and short sleep duration.
+- With a small state-level dataset, a simple linear model with four features limits model complexity.
+- T-values and p-values help identify which features have statistically significant associations.
+- Features are not standardized. Absolute t-statistics are used to compare the strength of statistical evidence across features.
 
 ## 2. Implementation & Evaluation
 
-**Script:** [`script`](script)
+**Script:** [`scripts/ML/lin_reg_sleep.py`](../scripts/ML/lin_reg_sleep.py)
 
 ### How to Run
 
 **Input files**
-- 
+- cleaned_base_cdi: the cleaned CDI dataset in Parquet format.
+- merged_state_health.csv: the merged state-level socioeconomic and health dataset.
 
 **On Databricks (serverless)**
-1. Upload both CSV files to a Unity Catalog Volume, e.g. `/Volumes/workspace/default/health_data_cs483/`.
-2. 
+1. Upload the cleaned CDI Parquet dataset and merged CSV file to a Unity Catalog Volume, e.g. /Volumes/workspace/default/health_data_volume/.
+2. Create a Python notebook and paste or import the script.
+3. Set the paths at the top of the script:
+- base_path = "/Volumes/workspace/default/health_data_volume/cleaned_base_cdi"
+- merge_path = "/Volumes/workspace/default/health_data_volume/merged_state_health.csv"
+4. Verify that the Parquet read paths match the uploaded directory structure.
+5. Run the notebook to filter the CDI data, aggregate short sleep duration prevalence by state, join the socioeconomic features, and train the linear regression model.
+6. View the printed t-values, p-values, and model intercept.
 
 **Locally**
-- 
+- Requires Python 3, a compatible Java installation, and pip install pyspark.
+- Initialize a local SparkSession, replace the Databricks Volume paths with local dataset paths, and replace Databricks-specific display() calls with .show().
+- Run python scripts/ML/lin_reg_sleep.py from the repository root after making these changes.
 
 ### Experimental Setup and Results
-| Step | Details |
-|---|---|
+The CDI data is filtered to include crude prevalence of short sleep duration among adults and averaged across available years for each state. The aggregated data is combined with the selected socioeconomic features using a left join on state names. Feature columns containing missing values and rows with missing target values are removed before training. A VectorAssembler combines the selected features into a single feature vector, which is passed into a linear regression model with an intercept and no regularization (regParam = 0.0, elasticNetParam = 0.0). The model is trained on the full cleaned dataset, and t-values and p-values are used to evaluate the direction and statistical significance of each feature. A significance level of 0.05 is used to identify statistically significant associations.
 
-| Feature | Metric 1 | Metric 2 |
+| Feature | T-value | P-value |
 |---|---|---|
+| Median household income | +1.9697 | 0.055052 |
+| Average commute time | +1.9697 | < 0.000001 |
+| Service jobs % | +1.9697 | 0.116840 |
+| Management/professional jobs % | +1.9697 | < 0.000001 |
 
+**Model intercept:** 51.0763
+
+Average commute time and management/professional jobs are the two statistically significant features. Average commute time has the highest absolute t-statistic and is positively associated with short sleep duration, while management/professional jobs have a negative association.
+
+Median household income is close to the significance threshold but is not statistically significant at the 0.05 level. Service jobs also do not have a statistically significant association with short sleep duration.
 
 ## 3. Visualizations
 
-![visualization](visualization)
+![Feature Importance](/ML%20-%20Requirement%204/ml_sleep_duration/lin_reg_sleep_feature_importance.png)
+![Scatterplot](/ML%20-%20Requirement%204/ml_sleep_duration/lin_reg_sleep_scatterplot.png)
+![Metrics](/ML%20-%20Requirement%204/ml_sleep_duration/lin_reg_sleep_tvalue_pvalue.png)
 
 ## 4. Spark Execution DAGs
 
 The pipeline ran on Databricks serverless compute.
 
-![DAG](dag)
+Data aggregation: The CDI Parquet data is filtered to include adult short sleep duration and crude prevalence. The observations are grouped by state, and the average short sleep duration prevalence is calculated.
+
+![DAG_ML_aggregate](/ML%20-%20Requirement%204/ml_sleep_duration/DAG_ML_aggregate.png)
+
+Data join: The aggregated state-level sleep duration data is combined with the socioeconomic features using a left join on state names.
+![DAG_ML_join](/ML%20-%20Requirement%204/ml_sleep_duration/DAG_ML_join.png)
 
 ## 5. Conclusions
+1. **Average commute time and management/professional jobs are significantly associated with adult short sleep duration.** Both features have p-values below 0.001 after accounting for the other features in the model.
+
+2. **Longer average commutes are associated with higher short sleep duration prevalence (t = 6.47, p < 0.001).** Average commute time has the highest absolute t-statistic, suggesting the strongest statistical evidence of an association among the selected features. Longer commutes may leave adults with less time available for sleep.
+
+3. **More management/professional jobs are associated with lower short sleep duration prevalence (t = −6.18, p < 0.001).** This may reflect differences in working conditions or schedules across occupations.
+
+4. **Median household income has a positive but statistically insignificant association with short sleep duration (p = 0.055).** Although close to the significance threshold, there is insufficient evidence of an independent association at the 0.05 level.
+
+5. **Service jobs are not statistically significant (p = 0.117).** The model does not provide sufficient evidence that the percentage of service occupations is independently associated with short sleep duration.
+
+6. **Commuting and occupational composition have stronger statistical evidence of an association than household income in this model.** However, these state-level associations do not establish causation, and further evaluation is needed to assess predictive performance.
 
 1. **Conclusion** Explanation
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 # Mentally Unhealthy Days
 
