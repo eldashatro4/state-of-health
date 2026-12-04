@@ -100,26 +100,26 @@ Correlations with adult diabetes prevalence: poverty +0.80, median income −0.6
 
 ## 3. Visualizations
 
-![Coefficients](./coefficients.png)
+![Coefficients](./ml_diabetes/coefficients.png)
 
-![Predicted vs actual](./predicted_vs_actual.png)
+![Predicted vs actual](./ml_diabetes/predicted_vs_actual.png)
 
-![Residuals](./residuals.png)
+![Residuals](./ml_diabetes/residuals.png)
 
-![Model comparison](./model_comparison.png)
+![Model comparison](./ml_diabetes/model_comparison.png)
 
 ## 4. Spark Execution DAGs
 
 The pipeline ran on Databricks serverless compute.
 
 **Data read and join:** scan of the CDI CSV, filter, aggregation by state, and inner join with the features.
-![DAG: data read and join](./DAG_L110_Data_Read_and_Join.png)
+![DAG: data read and join](./ml_diabetes/DAG_L110_Data_Read_and_Join.png)
 
 **Cross-validation folds:** five parallel scans, one per fold, combined into the out-of-fold predictions.
-![DAG: 5 CV folds](./DAG_L159_CrossValidation_5_Folds.png)
+![DAG: 5 CV folds](./ml_diabetes/DAG_L159_CrossValidation_5_Folds.png)
 
 **Model training data:** the CrossValidator's random split that builds a fold's training set.
-![DAG: model training data](./DAG_L1401_Model_Training_Data.png)
+![DAG: model training data](./ml_diabetes/DAG_L1401_Model_Training_Data.png)
 
 ## 5. Conclusions
 
@@ -134,10 +134,6 @@ The pipeline ran on Databricks serverless compute.
 - Only 50 observations, so the metrics vary slightly with how the folds are split.
 - The results are state-level associations, not causal effects.
 - The target covers 2019–2020, while the ACS features are 2016–2020 estimates. -->
-
-
-
-
 
 
 
@@ -272,19 +268,19 @@ Visualizations for both models are in the section below.
 
 ## 3. Visualizations
 
-![Lin Reg 1](./lin_reg_p_val.png)
-![Lin Reg 2](./lin_reg_pred_v_actual.png)
-![Rand Forest](./rand_forest_importance.png)
+![Lin Reg 1](./ml_advait/lin_reg_p_val.png)
+![Lin Reg 2](./ml_advait/lin_reg_pred_v_actual.png)
+![Rand Forest](./ml_advait/rand_forest_importance.png)
 
 ## 4. Spark Execution DAGs
 
 The pipeline ran on Databricks serverless compute.
 
 Linear Regression DAG:
-![Lin Reg DAG](./lin_reg_dag_advait.png)
+![Lin Reg DAG](./ml_advait/lin_reg_dag_advait.png)
 
 Random Forest DAG:
-![Random Forest DAG](./rand_forest_dag_advait.png)
+![Random Forest DAG](./ml_advait/rand_forest_dag_advait.png)
 
 ## 5. Conclusions
 In both models, management and professional jobs rate was the most significant feature, and this makes sense as having a job in such fields typically means a higher chance of having health insurance that covers mental health care. Having mental health care makes one more aware of and more willing to take measures for mentally unhealthy days. Economic features generally seemed to be more significant than housing features as unemployment rate was quite significant in linear regression and poverty rate was quite significant in the random tree. Further work to explain average mentally unhealthy days could be done by adding more features or using different models.
