@@ -403,7 +403,7 @@ The PySpark state aggregation and K-Means clustering pipeline ran on Databricks 
 ![DAG for PCA](./ml_Saifullah/dag_pca.png)
 ![DAG for similarities](./ml_Saifullah/dag_clus.png)
 
-5. Conclusions
+##5. Conclusions
    1.  Two PCA dimensions capture roughly 40% of the total variance, providing a compact 2D space to group states and visually inspect cluster separation. With this 40% variance representation, the optimal number of clusters increases from $k = 2$ (on the original preprocessed features) to $k = 3$.
    2.  Comparing 2D PCA clustering against original preprocessed feature clustering reveals how dimensionality reduction shifts state groupings. When projected into 2D space, four to five outlier states stand far apart from the rest; clustering on the 2D PCA features isolates those states into their own cluster while partitioning the remaining states into two broader groups.
    3.  2D scatter plots and U.S. state maps clarify both feature-space separation and regional patterns. Specifically, 2D PCA clustering isolates CA, TX, FL, and NY into a distinct cluster and redraws several regional boundaries across the Midwest and Northeast.
