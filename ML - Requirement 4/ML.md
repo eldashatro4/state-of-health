@@ -353,7 +353,7 @@ State-level feature profiles are built by averaging across years per `LocationDe
 
 ## 2. Implementation & Evaluation
 
-**Scripts / Notebooks:** PCA and clustering script (`PCA.py`), State clustering PySpark script (`state_clusters.csv` / Parquet output), GeoPandas U.S. map plotting script, and cluster feature profiling helpers (`ClusteringSimilarities.ipynb`).
+**Scripts / Notebooks:** PCA and clustering script (`PCA.py`), State clustering PySpark script (`state_clusters.csv` / Parquet output), GeoPandas U.S. map plotting script, and cluster feature profiling helpers (`ClusteringSimilarities.py`).
 
 ### How to Run
 
@@ -369,7 +369,7 @@ State-level feature profiles are built by averaging across years per `LocationDe
 1. Ensure input datasets and `state_clusters.csv` are available in `/Volumes/workspace/default/health_data_volume/` (and `/Volumes/workspace/default/health_data_volume/state_clustering_outputs/`).
 2. Run the PySpark state aggregation, preprocessing, 2D PCA (~40% variance), and K-Means clustering step to generate `state_clusters.csv` / Parquet.
 3. Run the 2D cluster visualization after generating the clustering script.
-4. For GeoPandas U.S. map plotting script, and cluster tightness / cross-cluster difference profiling functions run `ClusteringSimilarities.ipynb` and `GeographicMap.ipynb`.
+4. For GeoPandas U.S. map plotting script, and cluster tightness / cross-cluster difference profiling functions run `ClusteringSimilarities.py` and `GeographicMap.ipynb`.
 
 **Locally**
 
@@ -395,7 +395,7 @@ State-level feature profiles are built by averaging across years per `LocationDe
 ![pca](./ml_Saifullah/PCA.png)
 ![Clustering On PCA](./ml_Saifullah/clustering_pca.png)
 ![Clustering On Original](./ml_Saifullah/clustering_orig.png)
-![Clustering On Map](./ml_Saifullah/us_states_clusters_map.png)
+![Clustering On Map](./ml_Saifullah/us_state_clusters_map.png)
 
 ## 4. Spark Execution DAGs
 
