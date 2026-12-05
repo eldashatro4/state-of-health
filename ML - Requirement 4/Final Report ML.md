@@ -404,12 +404,10 @@ The PySpark state aggregation and K-Means clustering pipeline ran on Databricks 
 ![DAG for similarities](./ml_Saifullah/dag_clus.png)
 
 ## 5. Conclusions
-
-1. **Two PCA dimensions capture roughly 40% of the variance**, providing a compact 2D space to group states and inspect cluster separation visually.
-2. **Clustering on 2D PCA vs. original preprocessed features** allows direct comparison of whether subtle multi-dimensional differences shift state assignments relative to the top two components.
-3. **2D cluster plots and U.S. state maps** make both feature-space separation and geographic patterns across states easy to inspect.
-4. **Tightest within-cluster features vs. biggest cross-cluster differences** highlight which CDC survey indicators unite states within a cluster and which indicators set one cluster apart from the rest.
-
+   1.  Two PCA dimensions capture roughly 40% of the total variance, providing a compact 2D space to group states and visually inspect cluster separation. With this 40% variance representation, the optimal number of clusters increases from $k = 2$ (on the original preprocessed features) to $k = 3$.
+   2.  Comparing 2D PCA clustering against original preprocessed feature clustering reveals how dimensionality reduction shifts state groupings. When projected into 2D space, four to five outlier states stand far apart from the rest; clustering on the 2D PCA features isolates those states into their own cluster while partitioning the remaining states into two broader groups.
+   3.  2D scatter plots and U.S. state maps clarify both feature-space separation and regional patterns. Specifically, 2D PCA clustering isolates CA, TX, FL, and NY into a distinct cluster and redraws several regional boundaries across the Midwest and Northeast.
+   4.  Tightest within-cluster features vs. largest cross-cluster differences pinpoint which CDC survey indicators unite states within a cluster and which set clusters apart. On the full feature set, for instance, average adult diabetes prevalence separates the two clusters at 12.40% versus 9.67%, while preventive dental care in the 12 months before pregnancy shows one of the largest gaps across clusters at 38.23% versus 46.50%.
 
 
 
