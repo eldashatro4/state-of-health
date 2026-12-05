@@ -1,7 +1,7 @@
 ## Data Cleaning
 The ACS dataset is the American Community Survey 2016-2020 5-year estimates at the state level (`data/ACS_2016_2020.csv`). Each row is one state and the columns are census estimates for income, poverty, employment, commuting, housing, and occupation, along with some map/geometry columns. The raw file has 52 rows (50 states, DC, and Puerto Rico) and 144 columns.
 
-The cleaning was performed on Databricks using Spark and the code can be found in `scripts/acs_eda.ipynb`. We checked for:
+The cleaning was performed on Databricks using Spark and the code can be found in `acs_eda.ipynb` (also exported as `scripts/EDA/acs_eda.py`). We checked for:
 - **Missing values:** none in any column.
 - **Duplicates:** no duplicate rows and no duplicate GEOIDs.
 - **Formatting:** no state names with extra spaces, and every state abbreviation is exactly 2 letters.
@@ -45,7 +45,7 @@ The following table shows the summary statistics for each selected feature (n = 
 
 To see the shape of each distribution we plotted histograms with the median marked:
 
-![Histograms](../doc/eda/acs_histograms.png)
+![Histograms](./acs_histograms.png)
 
 Unemployment and average commute time are close to symmetric. Most of the other features are right-skewed, especially crowded housing (2.37) and management/professional jobs (2.50). In both cases a few states (DC, HI, CA) sit far above the rest. The features are also on very different scales (income is in tens of thousands of dollars while most others are percentages), so they need to be standardized before modeling.
 
@@ -53,7 +53,7 @@ Unemployment and average commute time are close to symmetric. Most of the other 
 
 To find outliers we standardized every feature into z-scores and plotted them as box plots, so that all features can be compared on the same axis:
 
-![Boxplots](../doc/eda/acs_boxplots.png)
+![Boxplots](./acs_boxplots.png)
 
 We flagged a state as an outlier if it fell outside the $1.5 \times \text{IQR}$ range or had $|z| > 3$:
 
@@ -69,7 +69,7 @@ These outliers have clear real-world explanations. The New York metro area (NY, 
 
 We then looked at how the features relate to each other with a correlation heatmap:
 
-![Correlation](../doc/eda/acs_correlation.png)
+![Correlation](./acs_correlation.png)
 
 The main relationships are:
 - **Income, % earning $150K+, and % professional jobs are highly correlated** (r = 0.80 to 0.96). These are mostly measuring the same thing (state wealth).
@@ -82,7 +82,7 @@ Since several features are strongly correlated, they carry overlapping informati
 
 The strongest relationship involving poverty is with income, so we plotted them against each other:
 
-![Income vs Poverty](../doc/eda/acs_income_vs_poverty.png)
+![Income vs Poverty](./acs_income_vs_poverty.png)
 
 As expected, states with higher median income have lower poverty rates (r = -0.72). Mississippi has the lowest income and highest poverty, while MD, NJ, and NH are at the high income, low poverty end. The relationship is not perfect though. DC has the highest median income of all (\$90,842) but an above-average poverty rate (15.5%), and CA has a high income but an average poverty rate (12.6%). This suggests large income inequality within those places.
 
@@ -92,4 +92,8 @@ After cleaning and EDA, we saved three tables on Databricks for the next stages 
 - `acs_selected`: only the 10 selected features plus `statefips`, `state_abbr`, and `state_name`.
 - `acs_scaled`: the 10 selected features standardized into z-scores, ready for SVD, K-means, and regression.
 
-For merging with the other datasets, the selected features are also saved in the repo as `eda_acs/acs_cleaned.csv` (created by `scripts/clean_acs.py`). It has one row per state (50 states + DC), and `state_name` is the join key. It matches `LocationDesc` in the base dataset and `state_name` in `eda_sahie/sahie_cleaned.csv` exactly. `statefips` (2-digit, zero-padded) and `state_abbr` are kept as extra keys.
+For merging with the other datasets, the selected features are also saved in the repo as `acs_cleaned.csv` (created by `clean_acs.py`). It has one row per state (50 states + DC), and `state_name` is the join key. It matches `LocationDesc` in the base dataset and `state_name` in `../eda_sahie/sahie_cleaned.csv` exactly. `statefips` (2-digit, zero-padded) and `state_abbr` are kept as extra keys.
+
+## Work Division
+
+For the ACS dataset, Elda completed the data cleaning, feature selection, descriptive statistics, outlier detection, and visualizations.
