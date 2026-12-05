@@ -24,7 +24,7 @@ We combine state-level chronic disease indicators with supplementary data on inc
 ### Base dataset
 - **U.S. Chronic Disease Indicators (CDI)**: chronic disease indicators by year and state (2015–2023).
   Source: https://catalog.data.gov/dataset/u-s-chronic-disease-indicators
-  *(Not committed to the repo yet. Download it from the link above.)*
+  The 2016–2020 subset is in `data/chronic_2016_2020.zip`.
 
 ### Supplementary datasets (state-wide factors)
 - **American Community Survey (ACS) 2016–2020 5-year estimates**: `data/ACS_2016_2020.csv`
@@ -52,16 +52,34 @@ Data dictionaries for all three datasets are in `data_dictionaries/`.
 
 ```
 state-of-health/
+├── EDA.md                              # Summary EDA & data cleaning report (Requirement 3)
+├── EDA - Requirement 3/
+│   ├── eda_base_dataset/               # CDI cleaning + EDA notebooks, plots, DAGs, EDA.md
+│   ├── eda_acs/                        # ACS EDA notebook, cleaning script, plots, EDA.md
+│   ├── eda_sahie/                      # SAHIE EDA notebook, plots, DAGs, EDA_SAHIE.md
+│   └── merge_datasets.py               # Merges the cleaned datasets by state
+├── ML - Requirement 4/
+│   ├── ML.md                           # Final ML report (Requirement 4)
+│   ├── ml_diabetes/                    # Diabetes regression: script, plots, DAGs
+│   ├── ml_sleep_duration/              # Short sleep duration regression
+│   ├── ml_advait/                      # Mentally unhealthy days: linear regression + random forest
+│   └── ml_Saifullah/                   # PCA + K-means clustering, state map
+├── Final Presentation - Requirement 5/
+│   └── Healthcare - Final Presentation.pdf
 ├── data/
-│   ├── ACS_2016_2020.csv          # ACS socioeconomic features by state
-│   └── sahie_combined.zip         # SAHIE health insurance estimates (zipped CSV)
+│   ├── ACS_2016_2020.csv               # ACS socioeconomic features by state
+│   ├── chronic_2016_2020.zip           # CDI base dataset, 2016–2020 (zipped CSV)
+│   ├── sahie_combined.zip              # SAHIE health insurance estimates (zipped CSV)
+│   ├── cb_2018_us_state_500k.zip       # US state boundary shapefile
+│   └── merged_dataset/
+│       └── merged_state_health.csv     # One row per state; input to the ML stage
 ├── data_dictionaries/
-│   ├── ACS_datadictionary.pdf
-│   ├── chronic_disease_dictionary.pdf
-│   └── sahie_datadictionary.pdf
 ├── doc/
 │   └── Project Proposal - CS483.pdf
-├── main.py                        # Entry point (placeholder)
+├── scripts/
+│   ├── EDA/                            # Python exports of the EDA notebooks
+│   └── ML/                             # Python exports of the ML scripts
+├── main.py                             # Entry point (placeholder)
 └── README.md
 ```
 
