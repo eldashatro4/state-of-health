@@ -11,6 +11,10 @@
 | Aashika Lilaramani | alila2 |
 | Saifullah Shakeel | sshak7 |
 
+## Project Description
+
+This project uses Databricks and Apache Spark in order to identify the key features contributing to various healthcare indicators across every state in the United States between 2016 and 2020. The datasets and the specific research question are listed below. In each of the requirement folders there is a markdown describing our processes for exploratory data analysis and for machine learning. Our project combined the listed datasets into a single, cleaned Spark DataFrame, and we then performed multiple machine learning techniques to analyze the combined dataset, specifically linear regression, clustering, principal component analysis, and decision tree modeling. Our goal is to identify the most significant factors to different health indicators, and doing so could benefit policy makers in making decisions that best support communities that struggle with wellness.
+
 ## Research Question
 
 > **Which state-level demographic, socioeconomic, and healthcare factors are associated with higher chronic disease rates?**
